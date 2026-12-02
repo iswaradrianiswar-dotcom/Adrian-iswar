@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Adrian — Habit Tracker Anti Judi Online</title>
+<style>
+:root{
+  --bg:#f3f6fc; --surface:#fff; --surface-2:#f8faff; --ink:#17243b; --muted:#65748b;
+  --line:#e4eaf4; --blue:#3459d9; --blue-soft:#edf2ff; --blue-ink:#3453b5;
+  --teal:#12a895; --teal-soft:#e6f7f3; --teal-ink:#0f7f70;
+  --warn-bg:#fff8eb; --warn-line:#f5e4c8; --warn-ink:#75521f;
+  --quote-bg:#eff4ff; --quote-ink:#29499e;
+  --shadow:0 8px 24px rgba(31,55,100,.07);
+  --r-lg:20px; --r-md:14px; --r-sm:10px;
+  color-scheme:light;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1524; --surface:#162036; --surface-2:#1b2740; --ink:#e8eefb; --muted:#9aa8c2;
+    --line:#26334f; --blue:#6f8cff; --blue-soft:#1f2c4d; --blue-ink:#aebfff;
+    --teal:#2cc4ae; --teal-soft:#14332f; --teal-ink:#6fe0cd;
+    --warn-bg:#2b2416; --warn-line:#4a3d22; --warn-ink:#f0cf94;
+    --quote-bg:#1a2646; --quote-ink:#b7c7ff;
+    --shadow:0 8px 24px rgba(0,0,0,.3);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1524; --surface:#162036; --surface-2:#1b2740; --ink:#e8eefb; --muted:#9aa8c2;
+  --line:#26334f; --blue:#6f8cff; --blue-soft:#1f2c4d; --blue-ink:#aebfff;
+  --teal:#2cc4ae; --teal-soft:#14332f; --teal-ink:#6fe0cd;
+  --warn-bg:#2b2416; --warn-line:#4a3d22; --warn-ink:#f0cf94;
+  --quote-bg:#1a2646; --quote-ink:#b7c7ff;
+  --shadow:0 8px 24px rgba(0,0,0,.3);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-text-size-adjust:100%;
+}
+h1,h2,h3,p{margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+.wrap{width:min(100%,780px);margin:0 auto;padding:16px 14px 32px;display:grid;gap:16px}
+
+/* Kartu & tombol */
+.panel,.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow)}
+.panel{padding:20px}
+.panel-head{margin-bottom:14px}
+.panel-head h2{font-size:18px;line-height:1.3;letter-spacing:-.2px}
+.panel-head.row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.sub{font-size:13px;color:var(--muted);margin-top:4px}
+.note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:12px}
+
+.btn{
+  border:0;border-radius:12px;min-height:44px;padding:10px 16px;font-weight:700;cursor:pointer;
+  background:var(--blue);color:#fff;transition:transform .15s,filter .15s;
+}
+.btn:hover{filter:brightness(1.07)}
+.btn:active{transform:scale(.98)}
+.btn.secondary{background:var(--blue-soft);color:var(--blue-ink)}
+.btn.ghost{background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+.btn.small{min-height:38px;padding:7px 12px;font-size:13px;white-space:nowrap}
+:root[data-theme="dark"] .btn:not(.secondary):not(.ghost){color:#0e1524}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn:not(.secondary):not(.ghost){color:#0e1524}}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions .btn{flex:1 1 140px}
+
+/* Hero */
+.hero{
+  position:relative;overflow:hidden;color:#fff;border-radius:24px;padding:26px 22px 24px;
+  background:linear-gradient(135deg,#172c58 0%,#3459d9 62%,#18a995 100%);
+  box-shadow:0 14px 32px rgba(38,69,150,.18);
+}
+.hero::after{content:"";position:absolute;width:240px;height:240px;right:-70px;top:-100px;border:44px solid rgba(255,255,255,.07);border-radius:50%;pointer-events:none}
+.hero-top{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap;font-size:13px}
+.brand{font-weight:800;letter-spacing:.4px}
+.date{color:#dce6ff}
+.hero h1{font-size:clamp(27px,6vw,42px);line-height:1.12;letter-spacing:-.6px;margin:26px 0 12px;max-width:16em}
+.hero p{max-width:34em;color:#e3ebff;line-height:1.7;font-size:14px}
+.hero .tag{display:inline-block;margin-top:20px;padding:7px 12px;border-radius:99px;font-size:12px;font-weight:600;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25)}
+
+/* Statistik */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{padding:15px 14px}
+.stat small{display:block;font-size:11px;font-weight:600;color:var(--muted)}
+.stat .big{font-size:clamp(21px,5vw,28px);font-weight:800;letter-spacing:-.5px;margin:6px 0 2px}
+.stat .sub{font-size:11px;margin:0}
+.progress{height:8px;border-radius:20px;background:var(--line);overflow:hidden;margin-top:10px}
+.progress span{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--blue),var(--teal));transition:width .25s}
+
+/* Checklist */
+.habits{display:grid;gap:10px;margin:0 0 16px;padding:0;list-style:none}
+.habit{
+  display:grid;grid-template-columns:28px minmax(0,1fr);align-items:center;column-gap:12px;
+  width:100%;padding:14px;text-align:left;cursor:pointer;
+  background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-md);
+}
+.check{
+  width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
+  border:2px solid var(--line);background:var(--surface);color:#fff;font-weight:900;font-size:14px;
+}
+.habit-title{font-weight:700;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.habit-desc{font-size:12px;color:var(--muted);margin-top:2px}
+.habit.done{background:var(--teal-soft);border-color:transparent}
+.habit.done .check{background:var(--teal);border-color:var(--teal)}
+.habit.done .habit-title{color:var(--muted);text-decoration:line-through}
+
+/* Minggu */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:16px}
+.day{text-align:center;font-size:11px;color:var(--muted)}
+.dot{
+  width:min(34px,100%);aspect-ratio:1;margin:6px auto 0;border-radius:11px;display:grid;place-items:center;
+  background:var(--line);color:var(--muted);font-size:12px;font-weight:700;
+}
+.dot.active{background:var(--teal-soft);color:var(--teal-ink)}
+.dot.today{outline:2px solid var(--blue);outline-offset:2px}
+.tip{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-ink);border-radius:var(--r-md);padding:14px;font-size:13px;line-height:1.65}
+
+/* Edukasi */
+.edu{display:grid;gap:10px}
+.edu-item{padding:14px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface-2)}
+.edu-item h3{font-size:14px;margin-bottom:3px}
+.edu-item p{font-size:13px;color:var(--muted);line-height:1.55}
+.quote{margin-top:14px;padding:15px;border-radius:var(--r-md);background:var(--quote-bg);color:var(--quote-ink);font-weight:700;line-height:1.6}
+
+/* Tabungan */
+.money-form{display:grid;gap:12px;margin-bottom:14px}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.field input,dialog input,dialog textarea{
+  width:100%;min-height:46px;padding:11px 12px;border:1px solid var(--line);border-radius:var(--r-sm);
+  background:var(--surface);color:var(--ink);
+}
+.money-summary{margin-top:18px}
+.money-total{font-size:28px;font-weight:800;color:var(--teal-ink);letter-spacing:-.5px}
+.log-title{font-size:15px;margin:18px 0 8px}
+.money-log{
+  max-height:190px;overflow:auto;padding:12px;font-size:13px;line-height:1.8;color:var(--muted);
+  background:var(--surface-2);border:1px solid var(--line);border-radius:12px;
+}
+.money-log b{color:var(--ink)}
+
+/* Langkah */
+.steps{margin:0;padding-left:22px;color:var(--muted);font-size:14px;line-height:1.7}
+.steps li{padding-left:4px;margin:6px 0}
+.steps li::marker{color:var(--blue);font-weight:700}
+
+.footer{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.4px;padding:16px 0 4px}
+
+/* Dialog */
+dialog{
+  width:min(92vw,420px);padding:22px;border:0;border-radius:var(--r-lg);
+  background:var(--surface);color:var(--ink);box-shadow:0 20px 50px rgba(10,20,40,.35);
+}
+dialog::backdrop{background:rgba(21,35,60,.55)}
+dialog h3{font-size:18px;margin-bottom:12px}
+dialog label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+dialog input,dialog textarea{margin-bottom:16px}
+dialog textarea{min-height:180px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+
+@media(max-width:480px){
+  .wrap{padding:12px 10px 26px;gap:14px}
+  .hero{padding:22px 18px;border-radius:20px}
+  .panel{padding:16px;border-radius:18px}
+  .stats{gap:7px}
+  .stat{padding:12px 10px;border-radius:16px}
+  .stat small{font-size:10px}
+  .stat .sub{font-size:10px}
+  .actions .btn{flex-basis:100%}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="hero">
+    <div class="hero-top"><div class="brand">◈ Adrian</div><div class="date" id="todayLabel"></div></div>
+    <h1>Bijak digital.<br>Jauh dari judi online.</h1>
+    <p>Bangun kebiasaan sehat, lindungi uang dan masa depan. Satu langkah kecil hari ini bisa menjadi perubahan besar.</p>
+    <span class="tag">Habit tracker dan edukasi anti judi online</span>
+  </header>
+
+  <section class="stats" aria-label="Ringkasan hari ini">
+    <div class="stat"><small>Progres hari ini</small><div class="big" id="percent">0%</div><div class="progress"><span id="bar"></span></div></div>
+    <div class="stat"><small>Kebiasaan selesai</small><div class="big" id="count">0 / 7</div><div class="sub">Mulai dari satu tindakan</div></div>
+    <div class="stat"><small>Hari konsisten</small><div class="big" id="streak">0 🔥</div><div class="sub">Terus bertumbuh</div></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head row">
+      <div><h2>Checklist kebiasaan hari ini</h2><p class="sub">Tandai setelah kamu melakukannya.</p></div>
+      <button class="btn secondary small" id="addBtn" type="button">＋ Tambah</button>
+    </div>
+    <ul class="habits" id="habits"></ul>
+    <div class="actions">
+      <button class="btn" id="resetBtn" type="button">Reset hari ini</button>
+      <button class="btn ghost" id="exportBtn" type="button">Salin progres</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Perjalanan 7 hari</h2><p class="sub">Konsistensi, bukan kesempurnaan.</p></div>
+    <div class="week" id="week"></div>
+    <div class="tip"><b>Ingat:</b> jika muncul dorongan untuk berjudi, berhenti sejenak, tutup aplikasi atau situs, jauhkan akses pembayaran, lalu hubungi orang yang kamu percaya.</div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>💰 Habit menabung</h2><p class="sub">Alihkan uang yang berisiko terpakai untuk judi menjadi tabungan masa depan.</p></div>
+    <div class="money-form">
+      <div class="field"><label for="saveGoal">Target tabungan (Rp)</label><input id="saveGoal" type="number" inputmode="numeric" min="0" step="1000" placeholder="Contoh: 300000"></div>
+      <div class="field"><label for="saveAmount">Menabung hari ini (Rp)</label><input id="saveAmount" type="number" inputmode="numeric" min="0" step="1000" placeholder="Contoh: 10000"></div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="saveMoneyBtn" type="button">Catat tabungan</button>
+      <button class="btn secondary" id="resetMoneyBtn" type="button">Atur ulang target</button>
+    </div>
+    <div class="money-summary">
+      <div class="sub">Total tabungan tercatat</div>
+      <div class="money-total" id="moneyTotal">Rp0</div>
+      <div class="progress"><span id="moneyBar"></span></div>
+      <p class="sub" id="moneyProgress">Target belum diatur.</p>
+    </div>
+    <h3 class="log-title">Riwayat menabung</h3>
+    <div class="money-log" id="moneyLog">Belum ada tabungan yang dicatat.</div>
+    <p class="note">Tips: buat target realistis, misalnya Rp5.000–Rp10.000 per hari. Catatan tersimpan di browser perangkat ini.</p>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Kenali risikonya</h2><p class="sub">Judi online bukan cara aman mencari uang.</p></div>
+    <div class="edu">
+      <div class="edu-item"><h3>💸 Keuangan</h3><p>Uang kuliah, tabungan, dan kebutuhan dapat terpakai.</p></div>
+      <div class="edu-item"><h3>🧠 Kesehatan mental</h3><p>Risiko stres, rasa bersalah, dan kecemasan meningkat.</p></div>
+      <div class="edu-item"><h3>📚 Pendidikan</h3><p>Konsentrasi dan prestasi belajar bisa terganggu.</p></div>
+      <div class="edu-item"><h3>🤝 Relasi</h3><p>Kepercayaan keluarga dan teman dapat rusak.</p></div>
+    </div>
+    <p class="quote">“Masa depanmu lebih berharga daripada taruhan sesaat.”</p>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Langkah perlindungan diri</h2><p class="sub">Jika kamu atau teman mulai terjebak, lakukan tanpa menghakimi.</p></div>
+    <ol class="steps">
+      <li>Hapus aplikasi dan blokir situs atau akun promosi judi.</li>
+      <li>Jangan pinjam uang atau mengejar kekalahan dengan taruhan baru.</li>
+      <li>Atur batas transaksi dan minta dukungan orang tepercaya.</li>
+      <li>Isi waktu dengan kegiatan kampus, olahraga, komunitas, atau hobi.</li>
+      <li>Jika sulit berhenti, cari bantuan konselor kampus atau tenaga profesional.</li>
+    </ol>
+    <p class="note">Materi ini untuk edukasi dan pencegahan. Catatan habit tracker disimpan di browser perangkat yang sedang digunakan, bukan di server.</p>
+  </section>
+
+  <footer class="footer">Jaga diri · Jaga teman · Jaga masa depan</footer>
+</main>
+
+<dialog id="addDialog">
+  <h3>Tambah kebiasaan positif</h3>
+  <label for="habitInput">Nama kebiasaan</label>
+  <input id="habitInput" maxlength="70" placeholder="Contoh: Membaca 15 menit">
+  <div class="actions">
+    <button class="btn" id="saveHabit" type="button">Simpan</button>
+    <button class="btn ghost" id="cancelHabit" type="button">Batal</button>
+  </div>
+</dialog>
+
+<dialog id="exportDialog">
+  <h3>Salin progres</h3>
+  <label for="exportText">Salin teks ini dan simpan di catatanmu.</label>
+  <textarea id="exportText" readonly></textarea>
+  <div class="actions">
+    <button class="btn" id="copyExport" type="button">Salin</button>
+    <button class="btn ghost" id="closeExport" type="button">Tutup</button>
+  </div>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+const KEY = 'jagadiri_habit_v1';
+const DEFAULTS = [
+  ['Tidak membuka situs/aplikasi judi','Menjaga diri dari akses dan pemicu.'],
+  ['Menghindari konten promosi judi','Lewati, blokir, atau laporkan konten.'],
+  ['Mengatur uang dengan bijak','Dahulukan kebutuhan dan tabungan.'],
+  ['Belajar atau mengembangkan skill','Investasikan waktu untuk masa depan.'],
+  ['Beraktivitas fisik','Olahraga atau berjalan minimal 15 menit.'],
+  ['Berinteraksi dengan teman/keluarga','Bangun dukungan dan koneksi positif.'],
+  ['Mengisi waktu dengan hobi positif','Pilih kegiatan yang bermakna.']
+];
+
+/* Penyimpanan: localStorage bila tersedia, jika tidak hanya di memori */
+function load(){
+  try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e){ return {}; }
+}
+function persist(){
+  try { localStorage.setItem(KEY, JSON.stringify(data)); } catch(e){}
+}
+const data = load();
+data.habits = data.habits || DEFAULTS.map((x,i)=>({id:'h'+i,name:x[0],desc:x[1]}));
+data.days = data.days || {};
+data.savings = data.savings || [];
+data.saveGoal = Number(data.saveGoal) || 0;
+
+const dayKey = d => d.toLocaleDateString('en-CA');
+const today = () => dayKey(new Date());
+const doneToday = () => data.days[today()] || [];
+const rupiah = n => 'Rp' + Number(n || 0).toLocaleString('id-ID');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function save(){ persist(); render(); }
+
+function streak(){
+  let s = 0, d = new Date();
+  for (let i = 0; i < 365; i++){
+    const a = data.days[dayKey(d)] || [];
+    if (data.habits.length && a.length === data.habits.length) s++;
+    else if (i === 0 && a.length > 0) s++;
+    else break;
+    d.setDate(d.getDate() - 1);
+  }
+  return s;
+}
+
+function renderHabits(){
+  const done = doneToday();
+  $('habits').innerHTML = data.habits.map(h => {
+    const on = done.includes(h.id);
+    return `<li><button type="button" class="habit${on?' done':''}" data-id="${esc(h.id)}" role="checkbox" aria-checked="${on}">
+      <span class="check" aria-hidden="true">${on?'✓':''}</span>
+      <span><span class="habit-title">${esc(h.name)}</span><span class="habit-desc" style="display:block">${esc(h.desc || 'Kebiasaan positif harian.')}</span></span>
+    </button></li>`;
+  }).join('');
+  const n = done.length, total = data.habits.length;
+  const p = total ? Math.round(n / total * 100) : 0;
+  $('percent').textContent = p + '%';
+  $('count').textContent = n + ' / ' + total;
+  $('bar').style.width = p + '%';
+  $('streak').textContent = streak() + ' 🔥';
+}
+
+function renderWeek(){
+  const names = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'], now = new Date();
+  let html = '';
+  for (let i = 6; i >= 0; i--){
+    const x = new Date(now); x.setDate(now.getDate() - i);
+    const k = dayKey(x), a = data.days[k] || [];
+    const ok = data.habits.length && a.length === data.habits.length;
+    html += `<div class="day">${names[x.getDay()]}<div class="dot${ok?' active':''}${k===today()?' today':''}">${ok?'✓':x.getDate()}</div></div>`;
+  }
+  $('week').innerHTML = html;
+}
+
+function renderMoney(){
+  const total = data.savings.reduce((s,e) => s + Number(e.amount || 0), 0);
+  const goal = Number(data.saveGoal) || 0;
+  const p = goal ? Math.min(100, Math.round(total / goal * 100)) : 0;
+  $('saveGoal').value = goal || '';
+  $('moneyTotal').textContent = rupiah(total);
+  $('moneyBar').style.width = p + '%';
+  $('moneyProgress').textContent = goal
+    ? `${rupiah(total)} dari target ${rupiah(goal)} (${p}%).`
+    : 'Target belum diatur. Masukkan target tabungan.';
+  $('moneyLog').innerHTML = data.savings.length
+    ? data.savings.slice().reverse().slice(0,15).map(e => `${esc(e.date)} — <b>${rupiah(e.amount)}</b>`).join('<br>')
+    : 'Belum ada tabungan yang dicatat.';
+}
+
+function render(){
+  $('todayLabel').textContent = new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  renderHabits(); renderWeek(); renderMoney();
+}
+
+/* Interaksi */
+$('habits').addEventListener('click', e => {
+  const b = e.target.closest('.habit'); if (!b) return;
+  const id = b.dataset.id, d = doneToday();
+  data.days[today()] = d.includes(id) ? d.filter(x => x !== id) : [...d, id];
+  save();
+});
+
+$('resetBtn').onclick = () => { if (confirm('Hapus checklist hari ini?')){ data.days[today()] = []; save(); } };
+
+const addDialog = $('addDialog');
+$('addBtn').onclick = () => { addDialog.showModal(); $('habitInput').focus(); };
+$('cancelHabit').onclick = () => addDialog.close();
+function addHabit(){
+  const name = $('habitInput').value.trim(); if (!name) return;
+  data.habits.push({id:'custom'+Date.now(), name, desc:'Kebiasaan positif pilihanmu.'});
+  $('habitInput').value = ''; addDialog.close(); save();
+}
+$('saveHabit').onclick = addHabit;
+$('habitInput').addEventListener('keydown', e => { if (e.key === 'Enter') addHabit(); });
+
+$('saveGoal').onchange = e => { data.saveGoal = Math.max(0, Number(e.target.value) || 0); save(); };
+$('saveMoneyBtn').onclick = () => {
+  const input = $('saveAmount'), amount = Number(input.value);
+  if (!amount || amount < 1){ alert('Masukkan jumlah tabungan yang valid.'); return; }
+  data.savings.push({date:new Date().toLocaleDateString('id-ID'), amount});
+  input.value = ''; save();
+};
+$('resetMoneyBtn').onclick = () => {
+  if (confirm('Atur ulang target tabungan menjadi kosong? Riwayat tabungan tetap disimpan.')){ data.saveGoal = 0; save(); }
+};
+
+const exportDialog = $('exportDialog');
+$('exportBtn').onclick = () => { $('exportText').value = JSON.stringify(data, null, 2); exportDialog.showModal(); };
+$('closeExport').onclick = () => exportDialog.close();
+$('copyExport').onclick = async () => {
+  const t = $('exportText'); t.select();
+  try { await navigator.clipboard.writeText(t.value); $('copyExport').textContent = 'Tersalin ✓'; }
+  catch(e){ document.execCommand && document.execCommand('copy'); $('copyExport').textContent = 'Tersalin ✓'; }
+  setTimeout(() => $('copyExport').textContent = 'Salin', 1800);
+};
+
+render();
+</script>
+</body>
+</html>
